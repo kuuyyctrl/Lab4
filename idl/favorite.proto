@@ -1,0 +1,44 @@
+syntax = "proto3";
+
+package favorite;
+
+import "idl/api.proto";
+import "idl/common.proto";
+
+option go_package = "interact/favorite";
+
+message LikeActionRequest {
+  string video_id = 1;
+  string comment_id = 2;
+  string action_type = 3;
+}
+
+message LikeActionResponse {
+  Base base = 1;
+}
+
+message LikeListRequest {
+  string user_id = 1;
+  int32 page_size = 2;
+  int32 page_num = 3;
+}
+
+message LikeListResponse {
+  Base base = 1;
+  message Data {
+    repeated Video items = 1;
+  }
+  Data data = 2;
+}
+
+service FavoriteService {
+  // 点赞/取消点赞 POST /favorite/action
+  rpc LikeAction(LikeActionRequest) returns (LikeActionResponse) {
+    option (api.post) = "/favorite/action";
+  }
+
+  // 用户点赞视频列表 GET /favorite/list
+  rpc LikeList(LikeListRequest) returns (LikeListResponse) {
+    option (api.get) = "/favorite/list";
+  }
+}

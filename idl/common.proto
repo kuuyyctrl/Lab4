@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+option go_package = "common";
+
+message User {
+  string id = 1;
+  string username = 2;
+  string avatar_url = 3;
+  string created_at = 4;
+  string updated_at = 5;
+  string deleted_at = 6;
+}
+
+message Video {
+  string id = 1;
+  string user_id = 2;
+  string video_url = 3;
+  string cover_url = 4;
+  string title = 5;
+  string description = 6;
+  int32 visit_count = 7;
+  int32 like_count = 8;
+  int32 comment_count = 9;
+  string created_at = 10;
+  string updated_at = 11;
+}
+
+message Comment {
+  string id = 1;
+  string user_id = 2;
+  string video_id = 3;
+  string parent_id =4;
+  int32 like_count = 5;
+  int32 child_count = 6;
+  string content = 7;
+  string created_at = 8;
+  string updated_at = 9;
+  string deleted_at = 10;
+}
+
+message RelationUser {
+  string id = 1;
+  string username = 2;
+  string avatar_url = 3;
+}
+
+message Base {
+  // optional 让 code=0 也能被 JSON 序列化输出（非 optional 的零值会被 omitempty 丢弃）
+  optional int32 code = 1;
+  string msg = 2;
+}

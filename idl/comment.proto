@@ -1,0 +1,59 @@
+syntax = "proto3";
+
+package comment;
+
+import "idl/api.proto";
+import "idl/common.proto";
+
+option go_package = "interact/comment";
+
+message CommentPublishRequest {
+  string video_id = 1;
+  string comment_id = 2;
+  string content = 3;
+}
+
+message CommentPublishResponse {
+  Base base = 1;
+}
+
+message CommentListRequest {
+  string video_id = 1;
+  string comment_id = 2;
+  int32 page_size = 3;
+  int32 page_num = 4;
+}
+
+message CommentListResponse {
+  Base base = 1;
+  message Data {
+    repeated Comment items = 1;
+  }
+  Data data = 2;
+}
+
+message CommentDeleteRequest {
+  string video_id = 1;
+  string comment_id = 2;
+}
+
+message CommentDeleteResponse {
+  Base base = 1;
+}
+
+service CommentService {
+  // 发表评论/回复评论 POST /comment/publish
+  rpc CommentPublish(CommentPublishRequest) returns (CommentPublishResponse) {
+    option (api.post) = "/comment/publish";
+  }
+
+  // 视频评论列表 GET /comment/list
+  rpc CommentList(CommentListRequest) returns (CommentListResponse) {
+    option (api.get) = "/comment/list";
+  }
+
+  // 删除评论 POST /comment/delete
+  rpc CommentDelete(CommentDeleteRequest) returns (CommentDeleteResponse) {
+    option (api.post) = "/comment/delete";
+  }
+}

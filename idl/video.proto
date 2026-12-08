@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package video;
+
+import "idl/api.proto";
+import "idl/common.proto";
+
+option go_package = "basic/video";
+
+// 发布视频请求（multipart/form-data）
+message VideoPublishRequest {
+  string title = 1;             // 视频标题
+  string description = 2; // 描述
+}
+
+message VideoPublishResponse {
+  Base base = 1;
+}
+
+message VideoListRequest {
+  string user_id = 1;
+  int32 page_num = 2;
+  int32 page_size = 3;
+}
+
+message VideoData {
+  repeated Video items = 1; // 视频列表（原来是 optional 单个，列表必须 repeated）
+  int32 total = 2;
+}
+
+message VideoListResponse {
+  Base base = 1;
+  VideoData data = 2;
+}
+
+message VideoPopularRequest {
+  int32 page_size = 1;
+  int32 page_num = 2;
+}
+
+message VideoPopularResponse {
+  Base base = 1;
+  message Data {
+    repeated Video items = 1;
+  }  
+  Data data = 2;
+}
+
+message VideoSearchRequest {
+  string keywords = 1;
+  int32 page_size = 2;
+  int32 page_num = 3;
+  int64 from_date = 4;
+  int64 to_date = 5;
+  string username = 6;
+}
+
+message VideoSearchResponse {
+  Base base = 1;
+  VideoData data = 2;
+}
+
+service VideoService {
+  // 发布视频 POST /video/publish (multipart/form-data)
+  rpc VideoPublish(VideoPublishRequest) returns (VideoPublishResponse) {
+    option (api.post) = "/video/publish";
+  }
+
+  // 用户视频列表 GET /video/list
+  rpc VideoList(VideoListRequest) returns (VideoListResponse) {
+    option (api.get) = "/video/list";
+  }
+
+  // 热门视频 GET /video/popular
+  rpc VideoPopular(VideoPopularRequest) returns (VideoPopularResponse) {
+    option (api.get) = "/video/popular";
+  }
+
+  // 搜索视频 GET /video/search
+  rpc VideoSearch(VideoSearchRequest) returns (VideoSearchResponse) {
+    option (api.post) = "/video/search";
+  }
+}

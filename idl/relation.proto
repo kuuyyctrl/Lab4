@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package relation;
+
+import "idl/api.proto";
+import "idl/common.proto";
+
+option go_package = "interact/relation";
+
+
+message Data {
+  repeated RelationUser items = 1;
+  int32 total = 2;
+}
+
+message RelationActionRequest {
+  string to_user_id = 1;
+  int32 action_type = 2;
+}
+
+message RelationActionResponse {
+  Base base = 1;
+}
+
+message FollowingListRequest {
+  string user_id = 1;
+  int32 page_num = 2;
+  int32 page_size = 3;
+}
+
+message FollowingListResponse {
+  Base base = 1;
+  Data data = 2;
+}
+
+message FollowedListRequest {
+  string user_id = 1;
+  int32 page_num = 2;
+  int32 page_size = 3;
+}
+
+message FollowedListResponse {
+  Base base = 1;
+  Data data = 2;
+}
+
+message FriendsListRequest {
+  int32 page_num = 1;
+  int32 page_size = 2;
+}
+
+message FriendsListResponse {
+  Base base = 1;
+  Data data = 2;
+}
+
+service RelationService {
+  // 关注/取关 POST /relation/action
+  rpc RelationAction(RelationActionRequest) returns (RelationActionResponse) {
+    option (api.post) = "/relation/action";
+  }
+
+  // 关注列表 GET /relation/following/list
+  rpc FollowingList(FollowingListRequest) returns (FollowingListResponse) {
+    option (api.get) = "/relation/following/list";
+  }
+
+  // 粉丝列表 GET /relation/follower/list
+  rpc FollowedList(FollowedListRequest) returns (FollowedListResponse) {
+    option (api.get) = "/relation/follower/list";
+  }
+
+  // 好友列表 GET /relation/friends/list
+  rpc FriendsList(FriendsListRequest) returns (FriendsListResponse) {
+    option (api.get) = "/relation/friends/list";
+  }
+}
