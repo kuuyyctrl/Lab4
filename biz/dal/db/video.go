@@ -4,7 +4,6 @@ import (
 	"llab4/pkg/errno"
 	"llab4/pkg/snowflake"
 	"llab4/pkg/utils"
-	"math"
 	"time"
 
 	"gorm.io/gorm"
@@ -57,15 +56,12 @@ func CreateVideo(uid uint, path, title, description string) error {
 func QueryVideosByUid(uid uint, ps, pn int32) ([]Video, int32, error) {
 	var videos []Video
 	var t int64
-	err := DB.Model(Video{}).Where("uid = ?", uid).Find(&videos).Count(&t).Error
-	if err != nil {
+	if err := DB.Model(&Video{}).Where("uid = ?", uid).Count(&t).Error; err != nil {
 		return nil, 0, err
 	}
 	total := int32(t)
-	if (pn-1)*ps >= total {
-		pn = int32(math.Ceil(float64(total) / float64(ps)))
-	}
-	err = DB.Model(Video{}).Where("uid = ?", uid).Offset(int((pn - 1) * ps)).Limit(int(ps)).Find(&videos).Error
+	err := DB.Model(&Video{}).Where("uid = ?", uid).
+		Offset(utils.RightPn(total, pn, ps)).Limit(int(ps)).Find(&videos).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -74,18 +70,19 @@ func QueryVideosByUid(uid uint, ps, pn int32) ([]Video, int32, error) {
 
 func QueryVideosByVid(vids []string, ps, pn int32) ([]Video, error) {
 	var videos []Video
-	var err error
 	total := len(vids)
-	if total > 0 {
-		var start, end int
-		if (pn-1)*ps >= int32(total) {
-			pn = int32(math.Ceil(float64(total) / float64(ps)))
-
-		}
-		start = int((pn - 1) * ps)
-		end = start + int(ps)
-		err = DB.Where("id IN ?", vids[start:end]).Find(&videos).Error
+	if total == 0 {
+		return videos, nil
 	}
+	start := utils.RightPn(int32(total), pn, ps)
+	if start >= total {
+		return videos, nil
+	}
+	end := start + int(ps)
+	if end > total {
+		end = total
+	}
+	err := DB.Where("id IN ?", vids[start:end]).Find(&videos).Error
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +91,7 @@ func QueryVideosByVid(vids []string, ps, pn int32) ([]Video, error) {
 
 func QueryVideoByVid(vid string) (*Video, error) {
 	var video Video
-	err := DB.Where("uid = ?", vid).First(&video).Error
+	err := DB.Where("id = ?", vid).First(&video).Error
 	if err != nil {
 		return nil, err
 	}
@@ -103,7 +100,7 @@ func QueryVideoByVid(vid string) (*Video, error) {
 
 func ListPopularVideos(ps, pn int32) ([]Video, error) {
 	var videos []Video
-	offset := int((pn - 1) * ps)
+	offset := int(pn * ps)
 	err := DB.Model(Video{}).Order("visit_count DESC").Offset(offset).Limit(int(ps)).Find(&videos).Error
 	if err != nil {
 		return nil, err

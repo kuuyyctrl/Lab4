@@ -15,51 +15,64 @@ type Favorite struct {
 	Vid    string `gorm:"index:idx_uid_action,priority:3"` //覆盖索引不回表
 }
 
-func FavoriteChange(uid uint, vid string, action string) {
+func FavoriteChange(uid uint, vid string, action string) error {
 	rdFavorite := redis.Favorite{}
-	key := strings.Join([]string{strconv.Itoa(int(uid)), vid}, ":")
-	if !rdFavorite.CheckLike(key) {
+	key := strings.Join([]string{strconv.Itoa(int(uid)), "like"}, ":")
+	if !rdFavorite.CheckUser(key) {
+		var vids []string
+		err := DB.Model(&Favorite{}).Where("uid = ? AND action = ?", uid, "1").Pluck("vid", &vids).Error
+		if err != nil {
+			return err
+		}
+		rdFavorite.AddLikes(key, vids)
+	}
+	if rdFavorite.CheckLike(key, vid) {
+		if action == "2" {
+			err := DB.Model(Favorite{}).Where("uid = ? AND vid = ?", uid, vid).UpdateColumn("action", action).Error
+			if err != nil {
+				return err
+			}
+			rdFavorite.RemoveLike(key, vid)
+			err = DB.Model(Video{}).Where("id = ? AND like_count > 0", vid).UpdateColumn("like_count", gorm.Expr("like_count - ?", 1)).Error
+			return err
+		}
+		return nil
+	}
+	if action == "1" {
 		var count int64
 		DB.Model(&Favorite{}).Where("uid = ? AND vid = ?", uid, vid).Count(&count)
+		var err error
 		if count == 0 {
-			DB.Create(&Favorite{Uid: uid, Vid: vid, Action: action})
-			if action == "1" {
-				DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + 1"))
-			}
+			err = DB.Create(&Favorite{
+				Uid:    uid,
+				Action: action,
+				Vid:    vid,
+			}).Error
 		} else {
-			var oriFavorite Favorite
-			DB.Where("uid = ? AND vid = ?", uid, vid).Find(&oriFavorite)
-			if oriFavorite.Action != action {
-				if action == "1" {
-					DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + 1"))
-
-				} else {
-					DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + 1"))
-				}
-				DB.Model(&Favorite{}).Where("uid = ? AND vid = ?", uid, vid).Update("action", action)
-				rdFavorite.AddLike(key, action)
-			}
+			err = DB.Model(&Favorite{}).Where("uid = ? AND vid = ?", uid, vid).UpdateColumn("action", action).Error
 		}
-	} else {
-		if action != rdFavorite.GetLike(key) {
-			var oriFavorite Favorite
-			DB.Where("uid = ? AND vid = ?", uid, vid).Find(&oriFavorite)
-			if action == "1" {
-				DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + 1"))
-			} else {
-				DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + 1"))
-			}
-			DB.Model(&oriFavorite).Update("action", action)
-			rdFavorite.AddLike(key, action)
+		if err != nil {
+			return err
 		}
+		rdFavorite.AddLike(key, vid)
+		err = DB.Model(Video{}).Where("id = ?", vid).UpdateColumn("like_count", gorm.Expr("like_count + ?", 1)).Error
+		return err
 	}
+	return nil
 }
 
 func GetLikeVids(uid uint) ([]string, error) {
 	var vids []string
-	err := DB.Model(&Favorite{}).Where("uid = ? AND action = ?", uid, "1").Order("created_at DESC").Pluck("vid", &vids).Error
-	if err != nil {
-		return nil, err
+	rdFavorite := redis.Favorite{}
+	key := strings.Join([]string{strconv.Itoa(int(uid)), "like"}, ":")
+	if !rdFavorite.CheckUser(key) {
+		err := DB.Model(&Favorite{}).Where("uid = ? AND action = ?", uid, "1").Pluck("vid", &vids).Error
+		if err != nil {
+			return nil, err
+		}
+		rdFavorite.AddLikes(key, vids)
+	} else {
+		vids = rdFavorite.GetLikes(key)
 	}
 	return vids, nil
 }

@@ -18,7 +18,9 @@ func Init() {
 
 func main() {
 	Init()
-	h := server.Default()
+	h := server.Default(
+		server.WithMaxRequestBodySize(105 * 1024 * 1024),
+	)
 
 	register(h)
 	h.Spin()

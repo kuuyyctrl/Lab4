@@ -42,6 +42,16 @@ func VideoPublish(ctx context.Context, c *app.RequestContext) {
 		return
 	}
 
+	const maxVideoSize = 100 << 20
+	if file.Size > maxVideoSize {
+		c.JSON(consts.StatusOK, &video.VideoPublishResponse{
+			Base: &common.Base{
+				Code: proto.Int32(errno.ServiceErrCode),
+				Msg:  "视频大小必须小于1000MB",
+			},
+		})
+	}
+
 	videoService := service.NewVideoService(ctx, c)
 	v, _ := c.Get("current_user_id")
 	uid := v.(uint)
@@ -82,11 +92,11 @@ func VideoList(ctx context.Context, c *app.RequestContext) {
 	if ps == 0 || ps > 20 {
 		ps = 20
 	}
-	if pn < 1 {
-		pn = 1
+	if pn < 0 {
+		pn = 0
 	}
 
-	resp, err := service.NewVideoService(ctx, c).VideoList(uint(uid), pn, ps)
+	resp, err := service.NewVideoService(ctx, c).VideoList(uint(uid), ps, pn)
 
 	if err != nil {
 		c.JSON(consts.StatusOK, &video.VideoListResponse{
@@ -111,7 +121,7 @@ func VideoPopular(ctx context.Context, c *app.RequestContext) {
 	ps, pn := utils.Page(req.PageSize, req.PageNum)
 	resp, err := service.NewVideoService(ctx, c).ListPopular(ps, pn)
 	if err != nil {
-		c.JSON(errno.ServiceErrCode, &video.VideoPopularResponse{
+		c.JSON(consts.StatusOK, &video.VideoPopularResponse{
 			Base: &common.Base{Code: proto.Int32(errno.ServiceErrCode), Msg: err.Error()},
 		})
 		return

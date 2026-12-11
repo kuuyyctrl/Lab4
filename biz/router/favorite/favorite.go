@@ -18,7 +18,7 @@ func Register(r *server.Hertz) {
 
 	root := r.Group("/", rootMw()...)
 	{
-		_favorite := root.Group("/favorite", _favoriteMw()...)
+		_favorite := root.Group("/like", _favoriteMw()...)
 		_favorite.POST("/action", append(_likeactionMw(), favorite.LikeAction)...)
 		_favorite.GET("/list", append(_likelistMw(), favorite.LikeList)...)
 	}

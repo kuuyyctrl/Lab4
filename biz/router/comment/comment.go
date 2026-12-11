@@ -19,7 +19,7 @@ func Register(r *server.Hertz) {
 	root := r.Group("/", rootMw()...)
 	{
 		_comment := root.Group("/comment", _commentMw()...)
-		_comment.POST("/delete", append(_commentdeleteMw(), comment.CommentDelete)...)
+		_comment.DELETE("/delete", append(_commentdeleteMw(), comment.CommentDelete)...)
 		_comment.GET("/list", append(_commentlistMw(), comment.CommentList)...)
 		_comment.POST("/publish", append(_commentpublishMw(), comment.CommentPublish)...)
 	}

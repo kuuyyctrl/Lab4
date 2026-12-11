@@ -7,7 +7,6 @@ import (
 	"llab4/biz/service"
 	"llab4/pkg/errno"
 	"llab4/pkg/utils"
-	"strconv"
 
 	"llab4/biz/model/common"
 	comment "llab4/biz/model/interact/comment"
@@ -29,8 +28,7 @@ func CommentPublish(ctx context.Context, c *app.RequestContext) {
 	}
 	v, _ := c.Get("current_user_id")
 	uid := v.(uint)
-	u, _ := strconv.ParseUint(req.CommentId, 10, 64)
-	pid := uint(u)
+	pid := utils.StrToUint(req.CommentId)
 	commentService := service.NewCommentService(ctx, c)
 	err = commentService.PublishComment(req.VideoId, uid, pid, req.Content)
 
@@ -82,11 +80,10 @@ func CommentDelete(ctx context.Context, c *app.RequestContext) {
 	}
 	v, _ := c.Get("current_user_id")
 	uid := v.(uint)
-	u, _ := strconv.ParseUint(req.CommentId, 10, 64)
-	pid := uint(u)
+	cid := utils.StrToUint(req.CommentId)
 
 	commentService := service.NewCommentService(ctx, c)
-	err = commentService.DeleteComment(req.VideoId, uid, pid)
+	err = commentService.DeleteComment(uid, cid)
 	if err != nil {
 		c.JSON(consts.StatusOK, &comment.CommentDeleteResponse{
 			Base: &common.Base{Code: proto.Int32(errno.ServiceErrCode), Msg: err.Error()},

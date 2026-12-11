@@ -152,6 +152,10 @@ func UpdateAvatar(ctx context.Context, c *app.RequestContext) {
 	}
 
 	resp := new(user.UpdateAvatarResponse)
+	resp.Base = &common.Base{
+		Code: proto.Int32(errno.SuccessCode),
+		Msg:  errno.SuccessMsg,
+	}
 
 	c.JSON(consts.StatusOK, resp)
 }

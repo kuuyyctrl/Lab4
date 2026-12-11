@@ -26,7 +26,7 @@ func Init() {
 		Timeout:     2 * time.Hour,
 		MaxRefresh:  7 * 24 * time.Hour,
 		Key:         []byte("lab4"),
-		TokenLookup: "header: Authorization",
+		TokenLookup: "header: Access-Token",
 		IdentityKey: identity,
 		Authenticator: func(ctx context.Context, c *app.RequestContext) (interface{}, error) {
 			var UserLogin user.UserLoginRequest

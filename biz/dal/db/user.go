@@ -60,7 +60,7 @@ func UserExists(uid uint) bool {
 func LikeUser(username string) ([]uint, error) {
 	var uids []uint
 	like := "%" + username + "%"
-	err := DB.Model(&User{}).Where("username LIKE ?", like).Find(&uids).Error
+	err := DB.Model(&User{}).Where("username LIKE ?", like).Pluck("id", &uids).Error
 	if err != nil {
 		return nil, err
 	}

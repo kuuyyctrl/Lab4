@@ -64,8 +64,8 @@ func LikeList(ctx context.Context, c *app.RequestContext) {
 	if ps == 0 || ps > 20 {
 		ps = 20
 	}
-	if pn < 1 {
-		pn = 1
+	if pn < 0 {
+		pn = 0
 	}
 	v, err := strconv.ParseUint(req.UserId, 10, 64)
 	uid := uint(v)

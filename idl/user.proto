@@ -63,7 +63,7 @@ service UserService {
     option (api.get) = "/user/info";
   }
 
-  // 上传头像 POST /user/avatar (multipart/form-data，文件在 handler 里用 c.FormFile("avatar") 读取)
+  // 上传头像 PUT /user/avatar (multipart/form-data，文件在 handler 里用 c.FormFile("avatar") 读取)
   rpc UpdateAvatar(UpdateAvatarRequest) returns (UpdateAvatarResponse) {
     option (api.put) = "/user/avatar/upload";
   }

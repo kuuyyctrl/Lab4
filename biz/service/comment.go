@@ -28,9 +28,9 @@ func (*CommentService) PublishComment(vid string, uid, pid uint, content string)
 }
 
 func (*CommentService) ListComment(vid string, pid uint, ps, pn int32) (*comment.CommentListResponse, error) {
-	//vid + pid 返回vid里 =pid的所有评论
-	//vid 返回vid里的所有评论
-	comments, err := db.ListCommentsByVid(vid, pid, ps, pn)
+	//pid = 0 返回该视频下的一级评论
+	//pid != 0 返回该评论下的所有回复
+	comments, err := db.ListComment(vid, pid, ps, pn)
 	if err != nil {
 		return nil, err
 	}
@@ -53,7 +53,6 @@ func (*CommentService) ListComment(vid string, pid uint, ps, pn int32) (*comment
 	}, nil
 }
 
-func (*CommentService) DeleteComment(vid string, uid uint, cid uint) error {
-	err := db.CommentDelete(vid, uid, cid)
-	return err
+func (*CommentService) DeleteComment(uid, cid uint) error {
+	return db.CommentDelete(cid, uid)
 }

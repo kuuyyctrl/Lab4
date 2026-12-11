@@ -22,13 +22,13 @@ func NewFavoriteService(ctx context.Context, c *app.RequestContext) *FavoriteSer
 	return &FavoriteService{ctx: ctx, c: c}
 }
 
-func (*FavoriteService) FavoriteAction(uid uint, vid, action string) (err error) {
+func (*FavoriteService) FavoriteAction(uid uint, vid, action string) error {
 	//favorite表查询点赞状态 + video表更新like_count
 	if action != "1" && action != "2" {
 		return fmt.Errorf("invalid action")
 	}
-	db.FavoriteChange(uid, vid, action)
-	return nil
+	err := db.FavoriteChange(uid, vid, action)
+	return err
 }
 
 func (*FavoriteService) UserFavoriteList(uid uint, ps, pn int32) (*favorite.LikeListResponse, error) {

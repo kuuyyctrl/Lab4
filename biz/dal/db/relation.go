@@ -71,7 +71,7 @@ func FolloweeList(uid uint, ps, pn int32) ([]Follows, int32, error) {
 }
 
 // FriendsList 从关注列表出发求好友（互关），返回好友信息和总数
-func FriendsList(uid uint, pn, ps int32) ([]User, int32, error) {
+func FriendsList(uid uint, ps, pn int32) ([]User, int32, error) {
 	var users []User
 	var t int64
 

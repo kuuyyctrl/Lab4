@@ -14,8 +14,8 @@ func Page(ps, pn int32) (int32, int32) {
 	if ps == 0 || ps > 20 {
 		ps = 20
 	}
-	if pn < 1 {
-		pn = 1
+	if pn < 0 {
+		pn = 0
 	}
 	return ps, pn
 }

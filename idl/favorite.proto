@@ -34,11 +34,11 @@ message LikeListResponse {
 service FavoriteService {
   // 点赞/取消点赞 POST /favorite/action
   rpc LikeAction(LikeActionRequest) returns (LikeActionResponse) {
-    option (api.post) = "/favorite/action";
+    option (api.post) = "/like/action";
   }
 
   // 用户点赞视频列表 GET /favorite/list
   rpc LikeList(LikeListRequest) returns (LikeListResponse) {
-    option (api.get) = "/favorite/list";
+    option (api.get) = "/like/list";
   }
 }

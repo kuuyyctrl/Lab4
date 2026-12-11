@@ -52,8 +52,8 @@ service CommentService {
     option (api.get) = "/comment/list";
   }
 
-  // 删除评论 POST /comment/delete
+  // 删除评论 DELETE /comment/delete
   rpc CommentDelete(CommentDeleteRequest) returns (CommentDeleteResponse) {
-    option (api.post) = "/comment/delete";
+    option (api.delete) = "/comment/delete";
   }
 }

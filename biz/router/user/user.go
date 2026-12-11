@@ -20,7 +20,7 @@ func Register(r *server.Hertz) {
 	root := r.Group("/", rootMw()...)
 	{
 		_user := root.Group("/user", _userMw()...)
-		_user.POST("/avatar", append(_updateavatarMw(), user.UpdateAvatar)...)
+		_user.PUT("/avatar/upload", append(_updateavatarMw(), user.UpdateAvatar)...)
 		_user.GET("/info", append(_userinfoMw(), user.UserInfo)...)
 		_user.POST("/login", append(_userloginMw(), user.UserLogin)...)
 		_user.POST("/register", append(_userregisterMw(), user.UserRegister)...)
